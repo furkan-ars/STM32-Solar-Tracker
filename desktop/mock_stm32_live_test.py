@@ -354,6 +354,19 @@ def run_automated() -> int:
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
     QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
     app = QApplication([])
+    if not getattr(sys, "frozen", False):
+        import faulthandler
+        faulthandler.dump_traceback_later(45, exit=True)
+
+    def report_error(kind, value, tb):
+        import traceback
+        with open(os.path.join(ARTIFACT_SCRATCH, "error.txt"), "w", encoding="utf-8") as log:
+            traceback.print_exception(kind, value, tb, file=log)
+        if sys.stderr:
+            traceback.print_exception(kind, value, tb)
+        app.exit(1)
+
+    sys.excepthook = report_error
 
     from solar_tracker_app.config import (
         CMD_SET_MODE,
@@ -508,7 +521,10 @@ def run_automated() -> int:
 
     win.model.telemetry_updated.connect(sample_watcher)
     QTimer.singleShot(2100, advance)
-    app.exec_()
+    if app.exec_() != 0:
+        win.close()
+        slave.stop()
+        return 1
 
     if state["failures"]:
         for err in state["failures"]:

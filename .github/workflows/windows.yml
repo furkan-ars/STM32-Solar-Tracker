@@ -6,6 +6,8 @@ jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 25
+    env:
+      PYTHONUTF8: "1"
     defaults:
       run:
         working-directory: desktop
@@ -21,7 +23,8 @@ jobs:
           cache-dependency-path: 'desktop/requirements.txt'
       - run: python -m pip install -r requirements.txt pyinstaller
       - run: python -m pip check
-      - run: python mock_stm32_live_test.py --automated
+      - run: python -u -X faulthandler mock_stm32_live_test.py --automated
+        timeout-minutes: 2
       - run: python -m PyInstaller --onefile --windowed --name SolarTracker solar_tracker_gui.py
       - name: Run packaged application outside the source tree
         timeout-minutes: 4
@@ -35,6 +38,7 @@ jobs:
             taskkill /PID $p.Id /T /F
             throw 'Timeout'
           }
+          if (Test-Path "$dir/error.txt") { Get-Content "$dir/error.txt" }
           if ($p.ExitCode -ne 0) { throw "Exit code $($p.ExitCode)" }
           $shots = @(Get-ChildItem "$dir/*.png" | Where-Object Length -gt 4096)
           if ($shots.Count -lt 3) { throw 'Missing screenshots' }
