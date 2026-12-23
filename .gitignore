@@ -1,0 +1,15 @@
+.DS_Store
+._*
+.env*
+.venv/
+__pycache__/
+*.py[cod]
+artifacts/
+Debug/
+Release/
+*.launch
+.settings/
+*.kicad_prl
+*-backups/
+*.pem
+*.key

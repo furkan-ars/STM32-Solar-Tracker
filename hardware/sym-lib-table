@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "SolarTracker")(type "KiCad")(uri "${KIPRJMOD}/SolarTracker.kicad_sym")(options "")(descr "STM32 Solar Tracker Custom Project Library"))
+)
