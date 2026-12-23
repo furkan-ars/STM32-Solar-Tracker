@@ -1,0 +1,55 @@
+name: Windows EXE
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          architecture: x64
+          cache: pip
+          cache-dependency-path: 'desktop/requirements.txt'
+      - run: python -m pip install -r requirements.txt pyinstaller
+      - run: python -m pip check
+      - run: python mock_stm32_live_test.py --automated
+      - run: python -m PyInstaller --onefile --windowed --name SolarTracker solar_tracker_gui.py
+      - name: Run packaged application outside the source tree
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path 'dist/SolarTracker.exe').Path
+          $dir = New-Item -ItemType Directory "$env:RUNNER_TEMP/desktop-test"
+          $env:QT_QPA_PLATFORM = 'windows'
+          $p = Start-Process -FilePath $exe -ArgumentList '--automated' -WorkingDirectory $dir.FullName -PassThru
+          if (!$p.WaitForExit(150000)) {
+            taskkill /PID $p.Id /T /F
+            throw 'Timeout'
+          }
+          if ($p.ExitCode -ne 0) { throw "Exit code $($p.ExitCode)" }
+          $shots = @(Get-ChildItem "$dir/*.png" | Where-Object Length -gt 4096)
+          if ($shots.Count -lt 3) { throw 'Missing screenshots' }
+          Get-Content "$dir/result.txt" -ErrorAction Stop
+          Get-FileHash $exe | Format-List
+          Copy-Item $dir.FullName "$env:GITHUB_WORKSPACE/windows-results" -Recurse
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SolarTracker-test-results
+          path: windows-results/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SolarTracker-Windows-x64
+          path: desktop/dist/SolarTracker.exe
+          compression-level: 0
+          if-no-files-found: error
+

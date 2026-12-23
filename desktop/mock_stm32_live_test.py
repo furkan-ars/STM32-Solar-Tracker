@@ -45,7 +45,7 @@ from solar_tracker_app.config import (
 from solar_tracker_app.i18n import tr
 from solar_tracker_app.protocol import StreamParser, build_frame
 
-ARTIFACT_SCRATCH = os.path.join(SCRIPT_DIR, "artifacts")
+ARTIFACT_SCRATCH = os.getcwd() if getattr(sys, "frozen", False) else os.path.join(SCRIPT_DIR, "artifacts")
 
 
 class SimulatedSTM32:
@@ -345,7 +345,7 @@ def _inject_virtual_port(win, slave_name: str) -> None:
 
 
 def run_automated() -> int:
-    os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     os.makedirs(ARTIFACT_SCRATCH, exist_ok=True)
 
     from PyQt5.QtCore import Qt, QTimer
@@ -515,7 +515,11 @@ def run_automated() -> int:
             print(f"[FAIL] {err}")
         return 1
 
-    print("\nALL SANAL STM32 (PTY) E2E LIVE TESTS PASSED!")
+    if state["phase"] != 6 or not win.model.rx_packets:
+        return 1
+    with open(os.path.join(ARTIFACT_SCRATCH, "result.txt"), "w", encoding="utf-8") as report:
+        report.write(f"AUTO, LOCAL, REMOTE, STOP and RESUME passed. RX={win.model.rx_packets}")
+    print("Virtual STM32 integration tests passed")
     return 0
 
 

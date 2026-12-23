@@ -6,6 +6,10 @@ Four light sensors guide a two-axis panel mount. An STM32F411CEU6 reads the sens
 
 ![Control station tracking simulated light in AUTO mode](docs/auto.png)
 
+## Windows x64
+
+Download **SolarTracker-Windows-x64** from a successful [Windows EXE run](https://github.com/furkan-ars/STM32-Solar-Tracker/actions/workflows/windows.yml). Extract the ZIP. Open `SolarTracker.exe` for the control station or run `./SolarTracker.exe --demo` from PowerShell for an in-memory STM32 simulation. The CI test runs the packaged program with `--automated` and captures three views. It does not validate a physical board.
+
 ## Try the simulator
 
 Use Python 3.12 or 3.13 on macOS. The simulator creates a virtual serial port and runs the desktop app against synthetic telemetry. No board is required.
