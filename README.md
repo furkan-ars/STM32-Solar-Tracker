@@ -33,6 +33,12 @@ Switch to **REMOTE** and drag the pan and tilt sliders. Watch the traces follow 
 
 ## Hardware and firmware
 
+[Schematic PDF](hardware/schematic.pdf) · [PNG preview](hardware/schematic.png)
+
+KiCad 10 ERC returned zero errors and warnings with the project settings. This does not verify physical wiring.
+
+After installing the desktop dependencies, use Start.command or Start.bat in desktop for the dashboard and Demo.command or Demo.bat for the simulator.
+
 1. Open [the schematic](hardware/stm32_solar_tracker.kicad_sch) in KiCad 10 with the adjacent symbol library. See the [parts list](hardware/BOM_stm32_solar_tracker.csv).
 2. Import [firmware](firmware) as an existing STM32CubeIDE project and build SolarTracker_F411. The CubeMX project targets STM32CubeF4 v1.28.3.
 3. With a programmed board attached, run `python solar_tracker_gui.py` from the activated desktop environment. Select its USB CDC port and check PING.
